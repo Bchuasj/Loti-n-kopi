@@ -7,14 +7,41 @@
 <meta name="description" content="Loti n Kopi — home-based café in Teban Gardens. Order ahead, follow along, or leave a review.">
 
 <!-- ============================================================
-  EDIT YOUR LINKS HERE — the only 3 lines you need to touch.
+  EDIT YOUR LINKS AND MENU PHOTOS HERE — nothing else needs touching.
   ============================================================ -->
 <script>
   window.LOTI_LINKS = {
     instagram: "https://www.instagram.com/lotinkopi?igsi=aGcxdm8yZjdmczM2",
     order:     "https://orderease.app/s/lotikopi",
-    reviews:   "https://maps.app.goo.gl/rZSvKDxjH1rfQssK9"
+    maps:      "https://maps.app.goo.gl/rZSvKDxjH1rfQssK9"   // the "Find us!" button (Google Maps)
   };
+
+  // MENU CAROUSEL: one line per photo, shown in this order, swiping by itself.
+  //  1) Upload the photo to your GitHub repo, in the same place as this index.html
+  //  2) "src" must match the file name exactly (capital letters and .jpg / .png count)
+  //     If you keep the photos in a folder, include it: src: "photos/matcha-latte.jpg"
+  //  3) "caption" is the small grey text at the bottom of the photo (leave "" for none)
+  //  To add a photo: copy one line, change src + caption. To remove one: delete its line.
+  // A photo that is not uploaded yet shows a "Photo coming soon" tile, so nothing looks broken.
+  window.LOTI_MENU = [
+    { src: "matcha-latte.jpg",  caption: "Loti's Matcha Latte" },
+    { src: "hojicha-latte.jpg", caption: "Loti's Hojicha Latte" },
+    { src: "loti-kopi.jpg",     caption: "Loti's Kopi" },
+    { src: "loti-kopi-hot.jpg",     caption: "Loti's Kopi - Hot" },
+    { src: "long-black.jpg",    caption: "Loti's Long Black" },
+    { src: "morning-dew.jpg",   caption: "Chapter 1 - Morning Dew" },
+    { src: "sun-shower.jpg",    caption: "Chapter 2 - Sun Shower" },
+    { src: "strawberry-sunset.jpg",    caption: "Chapter 3 - Strawberry Sunset" },
+    { src: "hojicha-latte.jpg", caption: "Strawberry Matcha" },
+    { src: "hojicha-latte.jpg", caption: "Strawberry Hojicha" },
+    { src: "hojicha-latte.jpg", caption: "Blueberry Matcha" },
+    { src: "hojicha-latte.jpg", caption: "Blueberry Hojicha" },
+    { src: "hojicha-latte.jpg", caption: "Banana Matcha" },
+    { src: "hojicha-latte.jpg", caption: "Loti's Hojicha Latte" },
+    { src: "bbbb-slice.jpg",    caption: "Loti's BBBB (Slice)" }
+    { src: "loti-ccc.jpg",    caption: "Loti's Choc Chip Cookie" }
+
+  ];
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,6 +56,8 @@
     --matcha: #5f7245;
     --hojicha: #935a34;
     --sakura: #d98a92;
+    --forest: #2f3e28;      /* deep matcha green */
+    --caramel: #e8b98a;     /* toast-crust accent */
     --line: rgba(43,36,29,0.28);
     --shadow: rgba(43,36,29,0.18);
 
@@ -118,6 +147,7 @@
     line-height:1.05;
     margin:26px 0 6px;
     text-align:center;
+    white-space:nowrap;
     letter-spacing:-0.01em;
   }
   h1 em{
@@ -133,9 +163,135 @@
     text-transform:uppercase;
     color:var(--ink);
     opacity:0.62;
-    margin-bottom:44px;
+    width:100%;
+    margin:0 0 34px;
     text-align:center;
   }
+
+  /* ---- Browse our menu carousel ---- */
+  .menu-carousel{
+    width:100%;
+    margin:0 0 38px;
+    opacity:0;
+    animation:rise 0.5s ease 0.32s forwards;
+  }
+  .mc-title{
+    margin:0 0 14px;
+    font-family:'Fraunces', serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size:1.5rem;
+    line-height:1.15;
+    letter-spacing:-0.01em;
+  }
+  .mc-frame{
+    position:relative;
+    width:100%;
+    aspect-ratio:1 / 1;            /* change to 4 / 5 for taller photos */
+    overflow:hidden;
+    background:var(--forest);
+    border:1.5px solid var(--ink);
+    border-radius:4px;
+    box-shadow:4px 4px 0 var(--shadow);
+    touch-action:pan-y;
+    user-select:none;
+    -webkit-user-select:none;
+    cursor:grab;
+  }
+  .mc-frame.dragging{ cursor:grabbing; }
+  .mc-frame:focus-visible{ outline:2px solid var(--matcha); outline-offset:3px; }
+  .mc-slide{
+    position:absolute;
+    inset:0;
+    will-change:transform;
+    transition:transform 0.65s cubic-bezier(.22,.8,.3,1);
+  }
+  .mc-slide img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    pointer-events:none;
+    -webkit-user-drag:none;
+  }
+  .mc-ph{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    background:radial-gradient(circle at 50% 40%, #3f5336 0%, var(--forest) 72%);
+  }
+  .mc-ph svg{ width:58px; height:58px; color:var(--caramel); opacity:0.9; }
+  .mc-ph span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:#cfcfcf;
+    opacity:0.85;
+  }
+  .mc-scrim{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height:40%;
+    background:linear-gradient(to top, rgba(12,16,10,0.72), rgba(12,16,10,0));
+    pointer-events:none;
+  }
+  .mc-bar{
+    position:absolute;
+    left:16px;
+    right:10px;
+    bottom:6px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    pointer-events:none;
+  }
+  .mc-caption{
+    flex:1 1 auto;
+    min-width:0;
+    margin:0;
+    font-family:'Work Sans', sans-serif;
+    font-size:0.78rem;
+    line-height:1.35;
+    letter-spacing:0.01em;
+    color:#d2d2d2;                 /* light grey caption */
+    pointer-events:none;
+  }
+  .mc-caption[hidden]{ display:none; }
+  .mc-caption.swap{ animation:capIn 0.5s ease both; }
+  @keyframes capIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:translateY(0); } }
+  .mc-dots{
+    flex:none;
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    pointer-events:auto;
+  }
+  .mc-dot{
+    appearance:none;
+    -webkit-appearance:none;
+    border:0;
+    background:none;
+    padding:8px 3px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mc-dot::before{
+    content:"";
+    display:block;
+    width:6px;
+    height:6px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.5);
+    transition:width 0.3s ease, background 0.3s ease;
+  }
+  .mc-dot[aria-current="true"]::before{ width:22px; background:#ffffff; }
+  .mc-dot:focus-visible{ outline:2px solid #fff; outline-offset:-2px; border-radius:6px; }
 
   /* ---- Ticket-stub links ---- */
   .tickets{
@@ -245,11 +401,11 @@
 
   .instagram .ticket-icon svg, .instagram .ticket-arrow{ color:var(--sakura); }
   .order .ticket-icon svg, .order .ticket-arrow{ color:var(--hojicha); }
-  .reviews .ticket-icon svg, .reviews .ticket-arrow{ color:var(--matcha); }
+  .find .ticket-icon svg, .find .ticket-arrow{ color:var(--matcha); }
 
   .instagram{ background:var(--paper); }
   .order{ background:var(--paper); }
-  .reviews{ background:var(--paper); }
+  .find{ background:var(--paper); }
 
   footer{
     margin-top:56px;
@@ -262,7 +418,9 @@
   }
 
   @media (prefers-reduced-motion: reduce){
-    .stamp, .ticket{ animation:none !important; opacity:1 !important; transform:none !important; }
+    .stamp, .ticket, .menu-carousel{ animation:none !important; opacity:1 !important; transform:none !important; }
+    .mc-slide{ transition:none !important; }
+    .mc-caption.swap{ animation:none !important; }
   }
 
   @media (max-width:360px){
@@ -281,7 +439,49 @@
     <h1>Loti&nbsp;n&nbsp;Kopi</h1>
     <p class="tagline">Paws, sip, repeat</p>
 
+    <section class="menu-carousel" id="menu-carousel" aria-label="Browse our menu">
+      <h2 class="mc-title">Browse our menu</h2>
+      <div class="mc-frame" id="mc-frame" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Photos of our drinks">
+        <div class="mc-track" id="mc-track"></div>
+        <div class="mc-scrim" aria-hidden="true"></div>
+        <div class="mc-bar">
+          <p class="mc-caption" id="mc-caption" aria-live="polite" hidden></p>
+          <div class="mc-dots" id="mc-dots"></div>
+        </div>
+      </div>
+    </section>
+
     <nav class="tickets" aria-label="Loti n Kopi links">
+
+      <a class="ticket order" id="link-order" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="ticket-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 8h12l-1 11.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.5L6 8z"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+          </svg>
+        </span>
+        <span class="stub-line" aria-hidden="true"></span>
+        <span class="ticket-body">
+          <span class="ticket-label">Order ahead</span>
+          <span class="ticket-title">Ordering Menu</span>
+        </span>
+        <span class="ticket-arrow" aria-hidden="true">&#8594;</span>
+      </a>
+
+      <a class="ticket find" id="link-maps" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="ticket-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-7-5.8-7-11a7 7 0 0 1 14 0c0 5.2-7 11-7 11z"/>
+            <circle cx="12" cy="10" r="2.6"/>
+          </svg>
+        </span>
+        <span class="stub-line" aria-hidden="true"></span>
+        <span class="ticket-body">
+          <span class="ticket-label">Teban Gardens</span>
+          <span class="ticket-title">Find us!</span>
+        </span>
+        <span class="ticket-arrow" aria-hidden="true">&rarr;</span>
+      </a>
 
       <a class="ticket instagram" id="link-instagram" href="#" target="_blank" rel="noopener noreferrer">
         <span class="ticket-icon" aria-hidden="true">
@@ -299,35 +499,6 @@
         <span class="ticket-arrow" aria-hidden="true">&#8594;</span>
       </a>
 
-      <a class="ticket order" id="link-order" href="#" target="_blank" rel="noopener noreferrer">
-        <span class="ticket-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M6 8h12l-1 11.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.5L6 8z"/>
-            <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
-          </svg>
-        </span>
-        <span class="stub-line" aria-hidden="true"></span>
-        <span class="ticket-body">
-          <span class="ticket-label">Order ahead</span>
-          <span class="ticket-title">Ordering Menu</span>
-        </span>
-        <span class="ticket-arrow" aria-hidden="true">&#8594;</span>
-      </a>
-
-      <a class="ticket reviews" id="link-reviews" href="#" target="_blank" rel="noopener noreferrer">
-        <span class="ticket-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17.788 5.108a9 9 0 1 0 3.212 6.892h-8"/>
-          </svg>
-        </span>
-        <span class="stub-line" aria-hidden="true"></span>
-        <span class="ticket-body">
-          <span class="ticket-label">Been in? Tell us</span>
-          <span class="ticket-title">Leave a Google Review</span>
-        </span>
-        <span class="ticket-arrow" aria-hidden="true">&#8594;</span>
-      </a>
-
     </nav>
 
     <footer>Teban Gardens, Singapore</footer>
@@ -336,7 +507,171 @@
   <script>
     document.getElementById('link-instagram').href = window.LOTI_LINKS.instagram;
     document.getElementById('link-order').href = window.LOTI_LINKS.order;
-    document.getElementById('link-reviews').href = window.LOTI_LINKS.reviews;
+    document.getElementById('link-maps').href = window.LOTI_LINKS.maps;
+
+    // ---- Browse our menu carousel: auto-slides, swipeable, loops forever ----
+    (function(){
+      var items = (window.LOTI_MENU || []).filter(function(x){ return x && (x.src || x.caption); });
+      var section = document.getElementById('menu-carousel');
+      if(!items.length){ section.hidden = true; return; }
+
+      var frame = document.getElementById('mc-frame');
+      var track = document.getElementById('mc-track');
+      var capEl = document.getElementById('mc-caption');
+      var dotsEl = document.getElementById('mc-dots');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var INTERVAL = 4200;
+
+      var real = items.length;
+      if(real === 2){ items = items.concat(items); }   // sliding needs at least 3 slides
+      var n = items.length, cur = 0, slides = [], offs = [], dots = [];
+      var timer = null, resumeTimer = null, drag = null, visible = true;
+
+      function placeholder(){
+        var d = document.createElement('div');
+        d.className = 'mc-ph';
+        d.innerHTML = '<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">' +
+          '<ellipse cx="13" cy="29" rx="5.5" ry="7.5" transform="rotate(-20 13 29)"/>' +
+          '<ellipse cx="25" cy="17" rx="6" ry="8"/>' +
+          '<ellipse cx="39" cy="17" rx="6" ry="8"/>' +
+          '<ellipse cx="51" cy="29" rx="5.5" ry="7.5" transform="rotate(20 51 29)"/>' +
+          '<path d="M32 31c-8 0-15 8-15 14 0 5 4 7 9 7 2 0 4-1 6-1s4 1 6 1c5 0 9-2 9-7 0-6-7-14-15-14z"/>' +
+          '</svg><span>Photo coming soon</span>';
+        return d;
+      }
+
+      items.forEach(function(it, i){
+        var s = document.createElement('div');
+        s.className = 'mc-slide';
+        s.setAttribute('role', 'group');
+        s.setAttribute('aria-roledescription', 'slide');
+        s.setAttribute('aria-label', (i % real + 1) + ' of ' + real);
+        if(it.src){
+          var img = new Image();
+          img.alt = it.alt || it.caption || '';
+          img.draggable = false;
+          img.onerror = function(){ if(img.parentNode){ s.replaceChild(placeholder(), img); } };
+          img.src = it.src;
+          s.appendChild(img);
+        } else {
+          s.appendChild(placeholder());
+        }
+        track.appendChild(s);
+        slides.push(s);
+      });
+
+      if(real > 1){
+        for(var k = 0; k < real; k++){
+          (function(k){
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mc-dot';
+            b.setAttribute('aria-label', 'Show photo ' + (k + 1));
+            b.addEventListener('click', function(){ goTo(k); userAct(); });
+            dotsEl.appendChild(b);
+            dots.push(b);
+          })(k);
+        }
+      }
+
+      // position of slide i relative to the current one (wraps so the loop never runs backwards)
+      function rel(i){ var h = Math.floor(n / 2); return ((i - cur + n + h) % n) - h; }
+
+      function layout(animate){
+        slides.forEach(function(s, i){
+          var o = rel(i), p = offs[i];
+          var jump = (p === undefined) || Math.abs(o - p) > 1;   // off-screen wrap-around: move instantly
+          s.style.transition = (animate && !jump) ? '' : 'none';
+          s.style.transform = 'translate3d(' + (o * 100) + '%,0,0)';
+          s.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
+          offs[i] = o;
+        });
+        var it = items[cur];
+        capEl.textContent = it.caption || '';
+        capEl.hidden = !it.caption;
+        dots.forEach(function(b, k){ b.setAttribute('aria-current', k === cur % real ? 'true' : 'false'); });
+        capEl.classList.remove('swap'); void capEl.offsetWidth; capEl.classList.add('swap');
+      }
+
+      function next(){ cur = (cur + 1) % n; layout(true); }
+      function prev(){ cur = (cur - 1 + n) % n; layout(true); }
+      function goTo(k){ cur = k; layout(true); }
+
+      // ---- autoplay ----
+      function stopAuto(){ clearInterval(timer); timer = null; clearTimeout(resumeTimer); }
+      function startAuto(){
+        stopAuto();
+        if(reduce || real < 2 || document.hidden || !visible) return;
+        timer = setInterval(function(){ if(!drag) next(); }, INTERVAL);
+      }
+      function scheduleResume(){ clearTimeout(resumeTimer); resumeTimer = setTimeout(startAuto, 4000); }
+      function userAct(){ stopAuto(); scheduleResume(); }
+
+      document.addEventListener('visibilitychange', function(){ if(document.hidden){ stopAuto(); } else { startAuto(); } });
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(entries){
+          visible = entries[0].isIntersecting;
+          if(visible){ startAuto(); } else { stopAuto(); }
+        }, { threshold: 0.35 }).observe(frame);
+      }
+      frame.addEventListener('mouseenter', stopAuto);
+      frame.addEventListener('mouseleave', startAuto);
+
+      // ---- swipe / drag ----
+      frame.addEventListener('pointerdown', function(e){
+        if(real < 2 || e.target.closest('.mc-dot')) return;
+        if(e.pointerType === 'mouse' && e.button !== 0) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, mode: null, t: Date.now() };
+        stopAuto();
+      });
+      frame.addEventListener('pointermove', function(e){
+        if(!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if(!drag.mode){
+          if(Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)){
+            drag.mode = 'h';
+            try { frame.setPointerCapture(e.pointerId); } catch(err){}
+            frame.classList.add('dragging');
+          } else if(Math.abs(dy) > 6){
+            drag.mode = 'v';
+          }
+        }
+        if(drag.mode === 'h'){
+          drag.dx = dx;
+          slides.forEach(function(s, i){
+            var o = offs[i];
+            if(Math.abs(o) <= 1){
+              s.style.transition = 'none';
+              s.style.transform = 'translate3d(calc(' + (o * 100) + '% + ' + dx + 'px),0,0)';
+            }
+          });
+        }
+      });
+      function endDrag(e, cancelled){
+        if(!drag || e.pointerId !== drag.id) return;
+        var d = drag; drag = null;
+        frame.classList.remove('dragging');
+        if(d.mode === 'h'){
+          var limit = Math.min(60, frame.clientWidth * 0.15);
+          var fast = Math.abs(d.dx) / (Date.now() - d.t + 1) > 0.4;
+          if(!cancelled && (d.dx < -limit || (fast && d.dx < -20))){ next(); }
+          else if(!cancelled && (d.dx > limit || (fast && d.dx > 20))){ prev(); }
+          else { layout(true); }
+        }
+        scheduleResume();
+      }
+      frame.addEventListener('pointerup', function(e){ endDrag(e, false); });
+      frame.addEventListener('pointercancel', function(e){ endDrag(e, true); });
+
+      frame.addEventListener('keydown', function(e){
+        if(real < 2) return;
+        if(e.key === 'ArrowRight'){ next(); userAct(); e.preventDefault(); }
+        if(e.key === 'ArrowLeft'){ prev(); userAct(); e.preventDefault(); }
+      });
+
+      layout(false);
+      startAuto();
+    })();
   </script>
 </body>
 </html>
